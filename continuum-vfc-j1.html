@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>Continuum · Préparer votre mesure de VFC</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+:root {
+  --navy:#0F172A; --navy2:#1C2333;
+  --acc:#F0503A; --acc-l:#FFF0EE; --acc-d:#B8321F; --acc-rgb:240,80,58;
+  --gold:#C9A84C; --gold-l:#F5EDD6; --gold-d:#A07830;
+  --green:#1DB87E; --green-l:#E8FAF3; --green-d:#147A53;
+  --coral:#F0503A; --coral-l:#FFF0EE; --coral-d:#B8321F;
+  --amber:#F5A623; --amber-l:#FEF6E4; --amber-d:#B07518;
+  --teal:#0891B2; --teal-l:#ECFEFF; --teal-d:#0670A0;
+  --ink50:#64748B; --ink15:#CBD5E1;
+}
+html,body { height:100%; overflow:hidden; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--navy); }
+.app { height:100vh; height:100dvh; display:flex; flex-direction:column; }
+.progress-bar { display:flex; gap:4px; padding:12px 16px 8px; background:var(--navy); }
+.dot { flex:1; height:3px; border-radius:2px; background:rgba(255,255,255,0.2); transition:background 0.3s; }
+.dot.active { background:var(--acc); }
+.dot.done { background:rgba(255,255,255,0.5); }
+.slides { flex:1; overflow:hidden; position:relative; }
+.slide { position:absolute; top:0; left:0; right:0; bottom:0; opacity:0; transform:translateX(100%); transition:all 0.35s cubic-bezier(0.4,0,0.2,1); overflow-y:auto; -webkit-overflow-scrolling:touch; padding:20px 20px 16px; display:flex; flex-direction:column; gap:14px; }
+.slide.active { opacity:1; transform:translateX(0); }
+.slide.prev { opacity:0; transform:translateX(-100%); }
+@media (prefers-reduced-motion: reduce) { .slide { transition:none; } }
+.nav { display:flex; align-items:center; justify-content:space-between; padding:12px 20px 20px; padding-bottom:calc(20px + env(safe-area-inset-bottom)); background:var(--navy); }
+.nav-btn { background:rgba(255,255,255,0.1); border:none; border-radius:50%; width:44px; height:44px; display:flex; align-items:center; justify-content:center; cursor:pointer; font-size:18px; color:white; }
+.nav-btn:disabled { opacity:0.2; }
+.nav-btn.primary { background:var(--acc); border-radius:22px; padding:0 20px; width:auto; font-size:14px; font-weight:700; color:var(--navy); }
+.nav-counter { font-size:13px; color:rgba(255,255,255,0.4); }
+.slide-cover { background:var(--navy); justify-content:center; align-items:center; text-align:center; gap:16px; }
+.logo { font-size:11px; font-weight:700; color:var(--acc); letter-spacing:3px; }
+.cover-emoji { font-size:64px; }
+.cover-title { font-size:26px; font-weight:800; color:white; line-height:1.2; }
+.cover-sub { font-size:14px; color:rgba(255,255,255,0.6); line-height:1.6; }
+.cover-tag { display:inline-block; background:rgba(var(--acc-rgb),0.15); border:1px solid rgba(var(--acc-rgb),0.3); border-radius:20px; padding:6px 16px; font-size:12px; color:var(--acc); font-weight:600; }
+.cover-stats { display:flex; gap:24px; justify-content:center; }
+.stat { text-align:center; }
+.stat-num { font-size:22px; font-weight:800; color:white; }
+.stat-lbl { font-size:10px; color:rgba(255,255,255,0.45); text-transform:uppercase; letter-spacing:1px; }
+.slide-dark { background:var(--navy); }
+.s-title { font-size:20px; font-weight:800; color:white; }
+.s-sub { font-size:13px; color:rgba(255,255,255,0.55); margin-top:2px; line-height:1.5; }
+.card-dark { background:var(--navy2); border-radius:14px; padding:14px 16px; }
+.card-title { font-size:12px; font-weight:700; letter-spacing:0.5px; text-transform:uppercase; margin-bottom:10px; }
+.item { display:flex; gap:10px; align-items:flex-start; margin-bottom:10px; }
+.item:last-child { margin-bottom:0; }
+.item-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; margin-top:5px; }
+.item-text { font-size:13px; color:rgba(255,255,255,0.78); line-height:1.5; }
+.item-text strong { color:white; }
+.highlight-box { border-radius:14px; padding:16px 14px; }
+.highlight-num { font-size:36px; font-weight:900; line-height:1; }
+.highlight-lbl { font-size:13px; font-weight:600; margin-top:4px; }
+.highlight-sub { font-size:12px; opacity:0.75; margin-top:4px; line-height:1.4; }
+.note-acc { background:rgba(var(--acc-rgb),0.08); border:1px solid rgba(var(--acc-rgb),0.2); }
+.slide-white { background:white; }
+.slide-white .s-title { color:var(--navy); }
+.slide-white .s-sub { color:var(--ink50); }
+.tip-card { border-radius:14px; padding:14px 16px; border-left:4px solid; }
+.tip-title { font-size:13px; font-weight:700; margin-bottom:6px; }
+.tip-text { font-size:12px; line-height:1.5; color:var(--ink50); }
+.commitment-box { background:var(--navy2); border-radius:16px; padding:20px; display:flex; flex-direction:column; gap:12px; }
+.commitment-label { font-size:11px; font-weight:700; color:var(--acc); letter-spacing:1px; text-transform:uppercase; }
+.commitment-input { background:rgba(255,255,255,0.07); border:1px solid rgba(var(--acc-rgb),0.3); border-radius:12px; padding:14px; font-size:14px; color:white; font-family:inherit; resize:none; min-height:80px; outline:none; line-height:1.5; }
+.commitment-input::placeholder { color:rgba(255,255,255,0.3); }
+.commitment-input:focus { border-color:var(--acc); }
+.slide-final { background:linear-gradient(160deg, #1C2333 0%, #0F172A 100%); justify-content:center; gap:16px; }
+.final-badge { background:rgba(var(--acc-rgb),0.15); border:1px solid rgba(var(--acc-rgb),0.3); border-radius:10px; padding:6px 14px; font-size:10px; font-weight:700; color:var(--acc); letter-spacing:1px; text-transform:uppercase; align-self:flex-start; }
+.final-title { font-size:24px; font-weight:800; color:white; line-height:1.3; }
+.final-body { font-size:13px; color:rgba(255,255,255,0.72); line-height:1.6; }
+.final-items { display:flex; flex-direction:column; gap:8px; }
+.final-item { background:rgba(var(--acc-rgb),0.1); border:1px solid rgba(var(--acc-rgb),0.2); border-radius:12px; padding:12px 14px; display:flex; gap:10px; align-items:center; }
+.final-item-icon { font-size:20px; }
+.final-item-text { font-size:13px; color:white; line-height:1.4; }
+.final-cta { background:var(--acc); border-radius:14px; padding:16px; text-align:center; }
+.final-cta-title { font-size:15px; font-weight:800; color:var(--navy); margin-bottom:4px; }
+.final-cta-sub { font-size:12px; color:rgba(15,23,42,0.65); }
+.alert-box { background:rgba(240,80,58,0.1); border:1px solid rgba(240,80,58,0.3); border-radius:12px; padding:12px 14px; font-size:12.5px; color:rgba(255,255,255,0.85); line-height:1.55; }
+.alert-box strong { color:#FCA5A5; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="progress-bar" id="progressBar"></div>
+  <div class="slides" id="slides">
+
+    <!-- 0: COVER -->
+    <div class="slide slide-cover active" data-index="0">
+      <div class="logo">CONTINUUM · VFC</div>
+      <div class="cover-emoji">💓</div>
+      <div class="cover-title">Votre cœur ne bat pas<br>comme un métronome.<br>Et c'est une bonne nouvelle.</div>
+      <div class="cover-sub">Le médecin va mesurer votre variabilité de la fréquence cardiaque (VFC). Un examen simple, sans douleur, qui renseigne sur votre niveau de stress et de récupération. Voici comment vous y préparer.</div>
+      <div class="cover-tag">Bilan Continuum · Avant votre mesure</div>
+      <div class="cover-stats"><div class="stat"><div class="stat-num">5</div><div class="stat-lbl">écrans</div></div><div class="stat"><div class="stat-num">3'</div><div class="stat-lbl">à lire</div></div><div class="stat"><div class="stat-num">10'</div><div class="stat-lbl">de mesure</div></div></div>
+    </div>
+
+    <!-- 1: C'EST QUOI -->
+    <div class="slide slide-dark" data-index="1">
+      <div class="s-title">Ce que mesure la VFC.</div>
+      <div class="s-sub">Entre deux battements, le temps change de quelques millisecondes. Ces petites variations en disent long.</div>
+      <div style="display:flex; gap:10px;"><div class="highlight-box" style="background:rgba(29,184,126,0.12); flex:1;"><div class="highlight-num" style="color:var(--green);">↑ VFC</div><div class="highlight-lbl" style="color:var(--green);">Bien récupéré</div><div class="highlight-sub" style="color:rgba(255,255,255,0.6);">le système de repos est actif</div></div><div class="highlight-box" style="background:rgba(240,80,58,0.12); flex:1;"><div class="highlight-num" style="color:var(--coral);">↓ VFC</div><div class="highlight-lbl" style="color:var(--coral);">Sous tension</div><div class="highlight-sub" style="color:rgba(255,255,255,0.6);">stress, fatigue, manque de sommeil</div></div></div>
+      <div class="card-dark">
+        <div class="card-title" style="color:var(--acc);">À savoir</div>
+        <div class="item"><div class="item-dot" style="background:var(--teal);"></div><div class="item-text"><strong>Ce n'est pas un diagnostic.</strong> C'est un indicateur parmi d'autres dans votre bilan, que le médecin interprète selon votre âge, votre sexe et vos traitements.</div></div><div class="item"><div class="item-dot" style="background:var(--gold);"></div><div class="item-text"><strong>Le chiffre varie d'un jour à l'autre.</strong> Ce qui compte, c'est la tendance d'une mesure à l'autre, dans les mêmes conditions.</div></div><div class="item"><div class="item-dot" style="background:var(--green);"></div><div class="item-text"><strong>Elle s'améliore.</strong> Sommeil, mouvement, respiration : la VFC répond en quelques semaines.</div></div>
+      </div>
+    </div>
+
+    <!-- 2: PREPARATION -->
+    <div class="slide slide-dark" data-index="2">
+      <div class="s-title">Avant la mesure.</div>
+      <div class="s-sub">Pour que le chiffre reflète vraiment votre état, et pas votre dernier café.</div>
+      <div class="card-dark">
+        <div class="card-title" style="color:var(--teal);">La veille et le jour même</div>
+        <div class="item"><div class="item-dot" style="background:var(--teal);"></div><div class="item-text"><strong>Pas de sport intense la veille</strong> ni le matin de la mesure.</div></div><div class="item"><div class="item-dot" style="background:var(--gold);"></div><div class="item-text"><strong>Pas de café, de thé noir, de tabac ni d'alcool</strong> dans les 2 à 3 heures avant. Pas d'alcool la veille au soir si possible.</div></div><div class="item"><div class="item-dot" style="background:var(--green);"></div><div class="item-text"><strong>Un repas léger</strong>, pas juste avant la mesure.</div></div><div class="item"><div class="item-dot" style="background:var(--coral);"></div><div class="item-text"><strong>Prenez vos médicaments comme d'habitude</strong> et signalez-les tous au médecin, surtout un traitement pour le cœur ou la tension.</div></div>
+      </div>
+      <div class="alert-box"><strong>Prévenez le cabinet</strong> si vous avez de la fièvre, une infection ou si vous avez très mal dormi : la mesure sera faussée, il vaut parfois mieux la décaler.</div>
+    </div>
+
+    <!-- 3: PENDANT -->
+    <div class="slide slide-white" data-index="3">
+      <div class="s-title">Pendant la mesure.</div>
+      <div class="s-sub">Rien à faire, sinon se laisser aller.</div>
+      <div class="tip-card" style="background:var(--teal-l); border-color:var(--teal);"><div class="tip-title" style="color:var(--teal-d);">🫀  Une ceinture sur la poitrine</div><div class="tip-text">Un petit capteur posé sous la poitrine enregistre chaque battement. Rien de douloureux. Une tenue facile à remonter suffit.</div></div><div class="tip-card" style="background:var(--green-l); border-color:var(--green);"><div class="tip-title" style="color:var(--green-d);">🛏️  5 minutes de repos, puis 5 minutes de mesure</div><div class="tip-text">Allongé·e, au calme. On attend d'abord que le cœur se pose, puis on enregistre.</div></div><div class="tip-card" style="background:var(--gold-l); border-color:var(--gold);"><div class="tip-title" style="color:var(--gold-d);">🤫  Respirez normalement, sans parler</div><div class="tip-text">Ne cherchez pas à bien respirer ni à vous détendre de force. Pas de téléphone. Si vous bougez ou toussez, ce n'est pas grave : on le verra sur le tracé.</div></div><div class="tip-card" style="background:var(--coral-l); border-color:var(--coral);"><div class="tip-title" style="color:var(--coral-d);">📼  Parfois, un enregistrement de 24 à 48 h</div><div class="tip-text">Si le médecin le juge utile, un petit enregistreur collé sur la poitrine mesure votre cœur pendant une ou deux journées normales, nuit comprise.</div></div>
+    </div>
+
+    <!-- 4: SUITE -->
+    <div class="slide slide-final" data-index="4">
+      <div class="final-badge">VFC · Avant la mesure</div>
+      <div class="final-title">Vous êtes prêt·e.</div>
+      <div class="final-body">Le médecin vous expliquera vos résultats, et ce qu'ils veulent dire pour vous. Si votre VFC est basse, on verra ensemble ce qui peut la faire remonter.</div>
+      <div class="final-items"><div class="final-item"><div class="final-item-icon">☕</div><div class="final-item-text"><strong>2 à 3 h avant</strong> : ni café, ni tabac, ni alcool.</div></div><div class="final-item"><div class="final-item-icon">🏃</div><div class="final-item-text"><strong>La veille</strong> : pas d'effort intense, une bonne nuit si possible.</div></div><div class="final-item"><div class="final-item-icon">💊</div><div class="final-item-text"><strong>Le jour J</strong> : vos médicaments comme d'habitude, et leur liste.</div></div></div>
+      <div class="final-cta">
+        <div class="final-cta-title">J'ai compris</div>
+        <div class="final-cta-sub">Questions ? Notez-les pour le rendez-vous</div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="nav">
+    <button class="nav-btn" id="prevBtn" onclick="navigate(-1)" disabled>&larr;</button>
+    <span class="nav-counter" id="counter">1 / 5</span>
+    <button class="nav-btn primary" id="nextBtn" onclick="onNext()">Suivant &rarr;</button>
+  </div>
+</div>
+
+<script>
+var current = 0, total = 5;
+var slides = document.querySelectorAll('.slide');
+var dots = [];
+var bar = document.getElementById('progressBar');
+for (var i = 0; i < total; i++) { var d = document.createElement('div'); d.className = 'dot' + (i === 0 ? ' active' : ''); bar.appendChild(d); dots.push(d); }
+function updateDots() { dots.forEach(function(d, i) { d.className = 'dot' + (i === current ? ' active' : i < current ? ' done' : ''); }); }
+function getClass(idx) {
+  if (idx === 0) return 'slide slide-cover';
+  if (idx === 3) return 'slide slide-white';
+  if (idx === 4) return 'slide slide-final';
+  return 'slide slide-dark';
+}
+function navigate(dir) {
+  var next = current + dir;
+  if (next < 0 || next >= total) return;
+  slides.forEach(function(s) { if (!s.classList.contains('active')) s.className = getClass(parseInt(s.dataset.index)); });
+  slides[current].className = getClass(current) + (dir > 0 ? ' prev' : '');
+  current = next;
+  slides[current].classList.add('active');
+  slides[current].scrollTop = 0;
+  document.getElementById('prevBtn').disabled = current === 0;
+  var nb = document.getElementById('nextBtn');
+  nb.textContent = current === total - 1 ? '\u2713 Terminé' : 'Suivant \u2192';
+  nb.style.background = current === total - 1 ? '#1DB87E' : 'var(--acc)';
+  nb.style.color = current === total - 1 ? 'white' : 'var(--navy)';
+  document.getElementById('counter').textContent = (current + 1) + ' / ' + total;
+  updateDots();
+}
+var sx = 0;
+document.getElementById('slides').addEventListener('touchstart', function(e) { sx = e.touches[0].clientX; }, {passive:true});
+document.getElementById('slides').addEventListener('touchend', function(e) { var d = sx - e.changedTouches[0].clientX; if (Math.abs(d) > 50) navigate(d > 0 ? 1 : -1); }, {passive:true});
+document.addEventListener('keydown', function(e) { if (e.key === 'ArrowRight') onNext(); if (e.key === 'ArrowLeft') navigate(-1); });
+</script>
+<!-- NCARE-BRIDGE:START -->
+<div id="ncare-end" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99999;background:rgba(10,10,10,0.96);color:#fff;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px;">
+  <div style="font-size:44px;margin-bottom:16px;">&#10003;</div>
+  <div style="font-size:18px;font-weight:700;margin-bottom:8px;">Module termin&eacute;</div>
+  <div style="font-size:14px;opacity:0.7;max-width:280px;line-height:1.5;">Vous pouvez fermer cette page et revenir &agrave; l'application.</div>
+</div>
+<script>
+(function(){
+  // Envoie un message a l'app (NCare). Retourne false hors de l'app.
+  function post(payload){
+    try{
+      if(window.NcareBridge && window.NcareBridge.postMessage){
+        window.NcareBridge.postMessage(JSON.stringify(payload));
+        return true;
+      }
+    }catch(e){}
+    return false;
+  }
+  var inner = window.navigate;
+  window.navigate = function(dir){
+    inner(dir);
+    post({event:'progress', slide: window.current + 1, total: window.total});
+  };
+  window.finishModule = function(){
+    if(post({event:'completed', slide: window.total, total: window.total})) return;
+    window.close();
+    setTimeout(function(){
+      if(document.hidden) return;
+      var el = document.getElementById('ncare-end');
+      if(el) el.style.display = 'flex';
+    }, 300);
+  };
+  window.onNext = function(){
+    if(window.current === window.total - 1) return window.finishModule();
+    window.navigate(1);
+  };
+  post({event:'ready', slide: window.current + 1, total: window.total});
+})();
+</script>
+<!-- NCARE-BRIDGE:END -->
+<script>
+/* CONTINUUM-NOTE : sauvegarde locale de la phrase, partage sur choix, bouton d'action */
+(function(){
+  var MODULE = 'vfc-j1', ACTION = 'close';
+  function post(p){ try{ if(window.NcareBridge && window.NcareBridge.postMessage){ window.NcareBridge.postMessage(JSON.stringify(p)); return true; } }catch(e){} return false; }
+  var ta = document.querySelector('.commitment-input'), cb = document.getElementById('shareNote');
+  var KEY = 'continuum-note-' + MODULE;
+  try{ var v = localStorage.getItem(KEY); if(ta && v){ ta.value = v; } }catch(e){}
+  if(ta){ ta.addEventListener('input', function(){ try{ localStorage.setItem(KEY, ta.value); }catch(e){} }); }
+  var sent = false;
+  function sendNote(){
+    if(!sent && ta && cb && cb.checked && ta.value.trim()){
+      sent = true;
+      post({event:'note', module: MODULE, text: ta.value.trim(), share: true});
+    }
+  }
+  var fin = window.finishModule;
+  window.finishModule = function(){ sendNote(); return fin(); };
+  var cta = document.querySelector('.final-cta');
+  if(cta){
+    cta.setAttribute('role','button'); cta.setAttribute('tabindex','0'); cta.style.cursor = 'pointer';
+    var go = function(){
+      sendNote();
+      var ok = post({event:'action', module: MODULE, action: ACTION});
+      if(!ok && ACTION !== 'close' && ACTION !== 'checklist'){ var s = cta.querySelector('.final-cta-sub'); if(s){ s.textContent = 'Disponible dans l’application Continuum'; } }
+      if(ACTION === 'close'){ window.finishModule(); }
+    };
+    cta.addEventListener('click', go);
+    cta.addEventListener('keydown', function(e){ if(e.key === 'Enter' || e.key === ' '){ e.preventDefault(); go(); } });
+  }
+})();
+</script>
+</body>
+</html>
