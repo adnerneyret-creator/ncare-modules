@@ -259,9 +259,12 @@ var CX = {
   },
   param: function(k) { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } },
   cta: function(action) {
-    var sent = CX.post({event:'cta', module:CX.mod, action:action});
-    /* Prise de rendez-vous : OneDoc, relié à l'agenda du cabinet (pas l'agenda Flow). */
-    if (action === 'rendez-vous') { window.location.href = CX.RDV; return; }
+    var p = {event:'cta', module:CX.mod, action:action};
+    if (action === 'rendez-vous') p.url = CX.RDV;
+    var sent = CX.post(p);
+    /* Prise de rendez-vous : OneDoc, l'agenda du cabinet (pas l'agenda Flow).
+       Une app récente gère le bouton (window.NcareCaps) ; sinon, le module ouvre le lien. */
+    if (action === 'rendez-vous' && !(sent && window.NcareCaps && window.NcareCaps.cta)) { window.location.href = CX.RDV; return; }
     if (!sent) CX.toast('Disponible dans l’application Continuum');
   },
   toast: function(msg) {
