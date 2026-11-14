@@ -246,6 +246,7 @@ document.getElementById('slides').addEventListener('touchend', function(e) {
 
 /* ---- Outils Continuum : mémoire locale, envoi à l'application, heures ---- */
 var CX = {
+  RDV: 'https://www.onedoc.ch/fr/general-practitioner-gp/chavannes-pres-renens/pc3w2/dr-adner-neyret',
   mod: document.body.getAttribute('data-module'),
   post: function(p) {
     try { if (window.NcareBridge && window.NcareBridge.postMessage) { window.NcareBridge.postMessage(JSON.stringify(p)); return true; } } catch (e) {}
@@ -258,7 +259,10 @@ var CX = {
   },
   param: function(k) { try { return new URLSearchParams(location.search).get(k); } catch (e) { return null; } },
   cta: function(action) {
-    if (!CX.post({event:'cta', module:CX.mod, action:action})) CX.toast('Disponible dans l’application Continuum');
+    var sent = CX.post({event:'cta', module:CX.mod, action:action});
+    /* Prise de rendez-vous : OneDoc, relié à l'agenda du cabinet (pas l'agenda Flow). */
+    if (action === 'rendez-vous') { window.location.href = CX.RDV; return; }
+    if (!sent) CX.toast('Disponible dans l’application Continuum');
   },
   toast: function(msg) {
     var t = document.getElementById('cxToast'); t.textContent = msg; t.classList.add('on');
